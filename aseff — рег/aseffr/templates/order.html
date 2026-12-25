@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Заказ №{{ order.id }}</h1>
+<p>{{ order.name }} · {{ order.phone }} · {{ order.order_date }} · {{ order.status }}</p>
+<p>{{ order.method }} — {{ order.address or order.salon }} {{ order.time_slot }}</p>
+{% for i in items %}
+    <p>{{ i.name }} / {{ i.size }} / {{ i.packaging }} — {{ "%.2f"|format(i.price) }} ₽ × {{ i.quantity }}</p>
+{% endfor %}
+<p>Товары: {{ "%.2f"|format(order.subtotal) }} ₽</p>
+<p>Скидка: {{ "%.2f"|format(order.discount) }} ₽</p>
+<p>Доставка: {{ "%.2f"|format(order.delivery) }} ₽</p>
+<h2>Итого: {{ "%.2f"|format(order.total) }} ₽</h2>
+
+{% if session.role in ["manager", "admin"] and order.status in ["Новый", "В работе", "Готов к выдаче"] %}
+    <form method="post" action="/orders/{{ order.id }}/status">
+        {% if order.status == "Новый" %}
+            <button name="status" value="В работе">В работу</button>
+        {% elif order.status == "В работе" %}
+            <button name="status" value="Готов к выдаче">Готов к выдаче</button>
+        {% else %}
+            <button name="status" value="Выполнен">Выполнен</button>
+        {% endif %}
+    </form>
+{% endif %}
+{% if session.role == "courier" and order.status == "Готов к выдаче" %}
+    <form method="post" action="/orders/{{ order.id }}/status">
+        <button name="status" value="Выполнен">Доставлен</button>
+    </form>
+{% endif %}
+{% if order.status == "Новый" and session.role in ["client", "manager", "admin"] %}
+    <form method="post" action="/orders/{{ order.id }}/status">
+        <button name="status" value="Отменён" class="secondary">Отменить заказ</button>
+    </form>
+{% endif %}
+{% if order.status == "Отменён" and session.role in ["manager", "admin"] %}
+    <form action="/orders/{{ order.id }}/delete" method="post"><button>Удалить заказ</button></form>
+{% endif %}
+{% if session.role == "admin" and order.status == "Новый" %}
+    <p><a href="/orders/{{ order.id }}/edit">Редактировать заказ</a></p>
+{% endif %}
+<a href="/orders">Назад</a>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Редактирование заказа №{{ order.id }}</h1>
+<form method="post" class="panel">
+    <label>Клиент
+        <select name="user_id" required>
+            {% for u in customers %}
+                <option value="{{ u.id }}" {% if u.id == order.user_id %}selected{% endif %}>{{ u.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% for i in items %}
+        <label>{{ i.name }} / {{ i.size }} / {{ i.packaging }} (0 — удалить)
+            <input name="quantity_{{ i.id }}" type="number" min="0" max="{{ i.quantity + i.stock }}" value="{{ i.quantity }}" required>
+        </label>
+    {% endfor %}
+    <label>Добавить новую позицию
+        <select name="new_position">
+            <option value="">Не добавлять</option>
+            {% for p in positions %}
+                <option value="{{ p.id }}">{{ p.name }} / {{ p.size }} / {{ p.packaging }} — {{ p.stock }} шт.</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Её количество<input type="number" name="new_quantity" min="1" value="1"></label>
+    <label>Получение
+        <select name="method">
+            <option {% if order.method == "Самовывоз" %}selected{% endif %}>Самовывоз</option>
+            <option {% if order.method == "Курьер" %}selected{% endif %}>Курьер</option>
+        </select>
+    </label>
+    <label>Салон
+        <select name="salon">
+            {% for s in salons %}
+                <option {% if order.salon == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Зона
+        <select name="zone">
+            {% for z in zones %}
+                <option {% if z.zone == order.zone %}selected{% endif %}>{{ z.zone }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Адрес<input name="address" value="{{ order.address or '' }}"></label>
+    <label>Интервал<input name="time_slot" value="{{ order.time_slot or '' }}"></label>
+    <label>Курьер
+        <select name="courier_id">
+            {% for c in couriers %}
+                <option value="{{ c.id }}" {% if order.courier_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button>Сохранить</button>
+</form>
+<a href="/orders/{{ order.id }}">Назад</a>
+{% endblock %}

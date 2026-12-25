@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мир цветов</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <a href="/"><b>Мир цветов</b></a>
+    {% if session.get("user_id") %}
+        <span>{{ session.name }} ({{ {"admin": "Администратор", "manager": "Менеджер", "client": "Клиент", "courier": "Курьер"}[session.role] }})</span>
+        {% if session.role != "courier" %}
+            <a href="/cart">Корзина ({{ cart_count }})</a>
+        {% endif %}
+        <a href="/orders">Заказы</a>
+        {% if session.role in ["admin", "manager"] %}
+            <a href="/report">Отчёт</a>
+        {% endif %}
+        {% if session.role == "admin" %}
+            <a href="/admin">Остатки</a>
+        {% endif %}
+        <a href="/logout">Выйти</a>
+    {% else %}
+        <a href="/login">Войти</a>
+    {% endif %}
+</header>
+<main>
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Корзина</h1>
+{% if items %}
+    {% for i in items %}
+        <article>
+            <h2>{{ i.name }} / {{ i.size }} / {{ i.packaging }}</h2>
+            <p>{{ "%.2f"|format(i.price) }} ₽ × {{ i.quantity }} шт. = {{ "%.2f"|format(i.price * i.quantity) }} ₽</p>
+            <form action="/cart/change/{{ i.id }}" method="post">
+                <input type="number" name="quantity" min="0" max="{{ i.stock }}" value="{{ i.quantity }}" required>
+                <button>Изменить (0 — удалить)</button>
+            </form>
+            <form action="/cart/change/{{ i.id }}" method="post">
+                <input type="hidden" name="quantity" value="0">
+                <button class="secondary">Удалить</button>
+            </form>
+        </article>
+    {% endfor %}
+    <h3>Товары: {{ "%.2f"|format(total) }} ₽</h3>
+    <p>Скидка: {{ "%.2f"|format(discount) }} ₽</p>
+    {% if delivery is not none %}
+        <p>Доставка: {{ "%.2f"|format(delivery) }} ₽</p>
+        <h3>К оплате: {{ "%.2f"|format(total - discount + delivery) }} ₽</h3>
+    {% else %}
+        <h3>Без доставки: {{ "%.2f"|format(total - discount) }} ₽</h3>
+    {% endif %}
+    <p style="color:#b91c1c;">{{ error }}</p>
+    <form action="/checkout" method="post" class="panel">
+        {% if session.role in ["admin", "manager"] %}
+            <label>Клиент
+                <select name="user_id">
+                    {% for u in customers %}
+                        <option value="{{ u.id }}" {% if u.id == user_id %}selected{% endif %}>{{ u.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% if not customers %}
+                <p style="color:#b91c1c;">Клиентов пока нет — зарегистрируйте клиента через <a href="/register">/register</a>.</p>
+            {% endif %}
+        {% endif %}
+        <label>Получение
+            <select name="method">
+                <option {% if request.form.get("method") == "Самовывоз" %}selected{% endif %}>Самовывоз</option>
+                <option {% if request.form.get("method") == "Курьер" %}selected{% endif %}>Курьер</option>
+            </select>
+        </label>
+        <label>Салон самовывоза
+            <select name="salon">
+                {% for s in salons %}
+                    <option {% if request.form.get("salon") == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Зона доставки
+            <select name="zone">
+                {% for z in zones %}
+                    <option value="{{ z.zone }}" {% if request.form.get("zone") == z.zone %}selected{% endif %}>{{ z.zone }} ({{ z.cost }} ₽, бесплатно от {{ z.free_from }} ₽)</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Адрес<input name="address" placeholder="Улица, дом" value="{{ request.form.get('address', '') }}"></label>
+        <label>Интервал<input name="time_slot" placeholder="12:00–15:00" value="{{ request.form.get('time_slot', '') }}"></label>
+        <button formaction="/cart" class="secondary">Рассчитать итог</button>
+        <button>Оформить заказ</button>
+    </form>
+{% else %}
+    <p>Корзина пуста.</p>
+{% endif %}
+<a href="/">В каталог</a>
+{% endblock %}

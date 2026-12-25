@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Отчёт по выполненным заказам</h1>
+<form method="get">
+    <label>С <input type="date" name="start" value="{{ start }}"></label>
+    <label>По <input type="date" name="end" value="{{ end }}"></label>
+    <button>Найти</button>
+    <button name="export" value="1">Экспорт CSV</button>
+</form>
+<p>Количество: {{ summary["count"] }}</p>
+<p>Выручка: {{ "%.2f"|format(summary.revenue) }} ₽</p>
+<p>Скидки: {{ "%.2f"|format(summary.discounts) }} ₽</p>
+<p>Доставка: {{ "%.2f"|format(summary.delivery) }} ₽</p>
+<h2>Топ-5 позиций</h2>
+{% for i in top %}
+    <p>{{ i.name }} / {{ i.size }} / {{ i.packaging }} — {{ i.quantity }} шт.</p>
+{% else %}
+    <p>Нет продаж.</p>
+{% endfor %}
+{% endblock %}

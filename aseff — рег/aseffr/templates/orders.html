@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Заказы</h1>
+<form method="get" class="filters">
+    <input name="search" placeholder="Имя клиента" value="{{ request.args.get('search', '') }}">
+    <label>С <input type="date" name="start" value="{{ request.args.get('start', '') }}"></label>
+    <label>По <input type="date" name="end" value="{{ request.args.get('end', '') }}"></label>
+    <select name="status">
+        <option value="">Все статусы</option>
+        {% for status in ["Новый", "В работе", "Готов к выдаче", "Выполнен", "Отменён"] %}
+            <option {% if request.args.get('status') == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+    </select>
+    <button>Найти</button><a href="/orders">Сбросить</a>
+    {% if session.role == "admin" %}
+        <button name="export" value="1">Экспорт CSV</button>
+    {% endif %}
+</form>
+{% for o in orders %}
+    <article>
+        <h2>Заказ №{{ o.id }} — {{ o.status }}</h2>
+        <p>{{ o.order_date }} · {{ o.name }} · {{ "%.2f"|format(o.total) }} ₽</p>
+        <p>{{ o.method }} — {{ o.address or o.salon }} {{ o.time_slot }}</p>
+        <a href="/orders/{{ o.id }}">Подробнее</a>
+    </article>
+{% else %}
+    <p>Заказов нет.</p>
+{% endfor %}
+{% endblock %}

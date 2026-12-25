@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Каталог букетов</h1>
+{% if session.get("user_id") %}
+    <form method="get" class="filters">
+        <input name="search" placeholder="Поиск" value="{{ request.args.get('search', '') }}">
+        <select name="category">
+            <option value="">Все категории</option>
+            {% for c in categories %}
+                <option {% if request.args.get('category') == c.category %}selected{% endif %}>{{ c.category }}</option>
+            {% endfor %}
+        </select>
+        <select name="subcategory">
+            <option value="">Все подкатегории</option>
+            {% for c in subcategories %}
+                <option {% if request.args.get('subcategory') == c.subcategory %}selected{% endif %}>{{ c.subcategory }}</option>
+            {% endfor %}
+        </select>
+        <select name="size">
+            <option value="">Все размеры</option>
+            {% for r in sizes %}
+                <option {% if request.args.get('size') == r.size %}selected{% endif %}>{{ r.size }}</option>
+            {% endfor %}
+        </select>
+        <select name="packaging">
+            <option value="">Вся упаковка</option>
+            {% for r in packages %}
+                <option {% if request.args.get('packaging') == r.packaging %}selected{% endif %}>{{ r.packaging }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort">
+            <option value="">По умолчанию</option>
+            <option value="asc" {% if request.args.get('sort') == 'asc' %}selected{% endif %}>Сначала дешевле</option>
+            <option value="desc" {% if request.args.get('sort') == 'desc' %}selected{% endif %}>Сначала дороже</option>
+            <option value="name" {% if request.args.get('sort') == 'name' %}selected{% endif %}>Название А–Я</option>
+            <option value="name_desc" {% if request.args.get('sort') == 'name_desc' %}selected{% endif %}>Название Я–А</option>
+        </select>
+        <button>Найти</button>
+        <a href="/">Сбросить</a>
+    </form>
+{% endif %}
+<p>Найдено: {{ products|length }}</p>
+<div class="catalog">
+    {% for p in products %}
+        <article>
+            <img src="/static/images/{{ p.image }}" alt="{{ p.name }}">
+            <h2>{{ p.name }}</h2>
+            <p>{{ p.category }} / {{ p.subcategory }}</p>
+            <p>{{ p.description }}</p>
+            <p>{{ p.country }} · {{ p.composition }}</p>
+            <p>Размер: {{ p.size }} · {{ p.packaging }}</p>
+            <h3>{{ "%.2f"|format(p.price) }} ₽</h3>
+            <p>Остаток: {{ p.stock }} шт.</p>
+            {% if session.get("role") in ["admin", "manager", "client"] %}
+                <form action="/cart/add/{{ p.id }}" method="post">
+                    <button {% if p.stock == 0 %}disabled{% endif %}>В корзину</button>
+                </form>
+            {% endif %}
+        </article>
+    {% else %}
+        <p>Товары не найдены.</p>
+    {% endfor %}
+</div>
+{% endblock %}

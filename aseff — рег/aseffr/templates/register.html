@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body { background: #f3f5f9; }
+    .reg-card {
+        max-width: 440px;
+        margin: 40px auto;
+        background: #ffffff;
+        padding: 32px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+    .reg-card h1 { text-align: center; font-size: 24px; margin: 0 0 22px; color: #111827; }
+    .reg-card label { display: block; font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 14px; }
+    .reg-card input { width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font-size: 15px; }
+    .reg-card input:focus { outline: none; border-color: #1d5bd6; box-shadow: 0 0 0 2px rgba(29, 91, 214, 0.15); }
+    .reg-card button { width: 100%; margin-top: 8px; padding: 12px; background: #1d5bd6; color: #fff; border: 0; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .reg-card button:hover { background: #1649b0; }
+    .reg-error { color: #b91c1c; background: #fee2e2; padding: 9px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 14px; }
+</style>
+
+<div class="reg-card">
+    <h1>Регистрация</h1>
+    {% if error %}
+        <div class="reg-error">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+        <label>Логин
+            <input name="login" value="{{ request.form.get('login', '') }}" required>
+        </label>
+        <label>Имя
+            <input name="first_name" value="{{ request.form.get('first_name', '') }}" required>
+        </label>
+        <label>Фамилия
+            <input name="last_name" value="{{ request.form.get('last_name', '') }}" required>
+        </label>
+        <label>Отчество
+            <input name="patronymic" value="{{ request.form.get('patronymic', '') }}">
+        </label>
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+</div>
+{% endblock %}
